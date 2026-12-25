@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Burn Brake · Judging evidence</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="../">Burn Brake</a>
+      <a class="evidence-link" href="../">Open interactive replay</a>
+    </div>
+  </header>
+  <main class="shell evidence-page">
+    <h1>Judging evidence</h1>
+    <p>December 25, 2026 · Measured on Nebius Token Factory</p>
+    <section class="panel" aria-labelledby="outcome">
+      <h2 id="outcome">Live test result</h2>
+      <p>Burn Brake made 26 API calls using Nemotron 3.5 Super VL and Nemotron 3.5 Lightning. Actual token counts, priced at the official rates, totaled <strong>US$0.00630624</strong>. Downgrading the same long-context request cut its cost by <strong>77.6%</strong>. Lightning scored 80% and Super VL 100% on ten fixed-answer questions. Burn Brake restored Super VL when the gap exceeded ten percentage points.</p>
+      <ul class="evidence-links">
+        <li><a href="./live-report.md">Live report, timeline and rate calculation</a></li>
+        <li><a href="./live-requests.jsonl" download>Request and response log (JSONL)</a></li>
+        <li><a href="../live-demo.json" download>Interactive replay data (JSON)</a></li>
+        <li><a href="./closed-loop.md">Mock data demonstration record</a></li>
+      </ul>
+    </section>
+    <section class="evidence-grid" aria-label="Four judging criteria">
+      <div class="panel">
+        <h2>Technological Implementation · 25%</h2>
+        <p>Replay steps 4–7 show the anomaly, route switch, measured request cost drop, quality gate and automatic rollback. The JSONL records each call's timestamps, model, token counts, and response.</p>
+      </div>
+      <div class="panel">
+        <h2>Presentation &amp; Documentation · 25%</h2>
+        <p>The replay opens to the recorded live run with playback, pause, step and seek. Switch to the mock scenario to try the rule editor. The report maps each of the six stages to a UTC timestamp.</p>
+      </div>
+      <div class="panel">
+        <h2>Potential Impact · 25%</h2>
+        <p>Step 5 shows the cost drop on the same workload. Step 7 includes the cost of twenty comparison calls. The live report explains how periodic checks and longer workflows can reduce this overhead per request.</p>
+      </div>
+      <div class="panel">
+        <h2>Quality of the Idea · 25%</h2>
+        <p>Step 6 includes the reference answers, both models’ replies and the score gap. The next request’s route in step 7 demonstrates what happens when the cheaper model misses the quality threshold.</p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="billing-evidence">
+      <h2 id="billing-evidence">Free-credit balance</h2>
+      <div class="evidence-grid balances">
+        <figure><img src="./balance-before.png" width="597" height="350" alt="Nebius shows US$25.00 before the live test"><figcaption>Before the run · US$25.00</figcaption></figure>
+        <figure><img src="./balance-after.png" width="597" height="350" alt="Nebius shows US$24.99 after the charge posted"><figcaption>After the charge posted · US$24.99</figcaption></figure>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="nvidia-award">
+      <h2 id="nvidia-award">Best Use of NVIDIA</h2>
+      <p>Super VL is the model named in the special award’s §8 requirement. Burn Brake uses it for the initial workload, the quality comparison and the restored route. <a href="https://nebiusaibuilderhackathon.devpost.com/rules">Official rules</a></p>
+    </section>
+  </main>
+</body>
+</html>
