@@ -7,7 +7,20 @@ const RULE_KEY = 'burn-brake.rule';
 const LANGUAGE_KEY = 'burn-brake.language';
 const text = {
   en: {
-    liveMode: 'Recorded live test', showLive: 'View live test', showMock: 'View mock demo',
+    liveMode: 'Measured', showLive: 'View measured replay', showMock: 'Mock scenario',
+    scenario: 'Measured scenario', sampleCostLabel: 'Included sample checks',
+    scenarioNames: { 'long-context': 'Long context · sampled', 'runaway-loop': 'Runaway loop · sampled',
+      'multi-agent-burst': 'Multi-agent burst · sampled', 'full-gate': 'Full check · rollback' },
+    sampleBaseline: 'All Super VL (measured)', sampleChartHint: 'Cost by workload batch',
+    sampleSettlementHint: 'Compare routed costs, including sample checks, with matched all-Super VL calls.',
+    sampleRuleHint: interval => `After the brake, compare the first eligible task and every ${interval}th task thereafter. A failed check restores Super VL.`,
+    sampleQualityHint: 'Sampled tasks are scored against fixed answers on both routes.',
+    sampleGateRule: 'Both models must return the exact reference answer on each sampled task.',
+    sampleWarnings: { repeatedPolls: 'The same unchanged job was polled four times. Burn Brake switches to Lightning.',
+      parallelAgents: 'Three agents spiked in the same batch. Burn Brake switches to Lightning.',
+      costSpike: 'The long-context batch crossed 3× the warm-up cost. Burn Brake switches to Lightning.' },
+    sampleRollback: 'A sampled answer failed the check. Super VL resumed handling eligible work.',
+    sampleSwitched: 'Lightning is handling eligible work, with periodic comparisons to Super VL.',
     liveReady: 'Recorded Nebius API responses and token counts. Replay is local.',
     staticReady: 'Mock data playback. Try a rule change or return to the recorded live test.',
     judgeEvidence: 'Judging evidence',
@@ -18,7 +31,7 @@ const text = {
     liveSettlement: 'Test settlement', liveSettlementHint: 'Compare the routed test with the same workload repriced on the initial model.',
     liveBaseline: 'Without brake (estimate)', liveEventsHint: 'Actual event times in UTC.',
     liveFoot: 'Live costs use API-reported token counts and the official rates. Playing either recording uses zero API calls.',
-    liveStep: (step, total) => `Step ${step} of ${total}`, liveCap: 'US$1.00 run cap',
+    liveStep: (step, total) => `Step ${step} of ${total}`, liveCap: cap => `${cap} run cap`,
     liveWarning: 'A workload request cost at least 3× the warm-up average. Burn Brake switches to Lightning.',
     liveRollback: 'Quality gate restored Super VL',
     liveRollbackDetail: 'Lightning exceeded the allowed score gap. Super VL handled the next workload.',
@@ -87,7 +100,20 @@ const text = {
     labels: {},
   },
   'zh-Hant': {
-    liveMode: '真實實測回放', showLive: '查看真實實測', showMock: '查看假資料示範',
+    liveMode: 'Measured · 實測', showLive: '查看實測回放', showMock: '假資料情境',
+    scenario: '實測情境', sampleCostLabel: '已含抽樣品檢費',
+    scenarioNames: { 'long-context': '長上下文 · 抽樣', 'runaway-loop': '失控迴圈 · 抽樣',
+      'multi-agent-burst': '多助理暴衝 · 抽樣', 'full-gate': '全量品檢 · 回滾' },
+    sampleBaseline: '全 Super VL（實測）', sampleChartHint: '每批任務的費用',
+    sampleSettlementHint: '將含抽樣品檢的路由成本，與同一批任務全跑 Super VL 的實測成本比較。',
+    sampleRuleHint: interval => `煞車後檢查第一項適用任務，之後每隔 ${interval} 項抽查一次。未通過就切回 Super VL。`,
+    sampleQualityHint: '同一組抽查任務由兩個模型作答，再按固定答案判分。',
+    sampleGateRule: '每筆抽查中，兩個模型都必須給出符合格式的標準答案。',
+    sampleWarnings: { repeatedPolls: '同一個未變更的工作已輪詢四次。Burn Brake 將切換到 Lightning。',
+      parallelAgents: '同一批次有三個助理同時暴衝。Burn Brake 將切換到 Lightning。',
+      costSpike: '長上下文批次費用超過暖身平均值三倍。Burn Brake 將切換到 Lightning。' },
+    sampleRollback: '抽查未通過，已由 Super VL 接手後續任務。',
+    sampleSwitched: 'Lightning 正在處理適用任務，系統會定期用 Super VL 對照。',
     liveReady: 'Nebius API 回應與 token 用量實錄，可在本機回放。',
     staticReady: '假資料回放。可調整規則，或回到真實實測紀錄。',
     judgeEvidence: '評審證據',
@@ -98,7 +124,7 @@ const text = {
     liveSettlement: '實測結算', liveSettlementHint: '以原模型費率重算同一批任務，並比較含品質測試的實際路由費用。',
     liveBaseline: '未煞車（估算）', liveEventsHint: '事件發生的真實 UTC 時間。',
     liveFoot: '實測費用以 API 回傳的 token 數及官方費率重算。兩種回放皆不呼叫 API。',
-    liveStep: (step, total) => `第 ${step}／${total} 步`, liveCap: '單輪上限 US$1.00',
+    liveStep: (step, total) => `第 ${step}／${total} 步`, liveCap: cap => `單輪上限 ${cap}`,
     liveWarning: '單筆任務費用達暖身平均值的 3 倍。Burn Brake 將切換到 Lightning。',
     liveRollback: '品質未達門檻，已切回 Super VL',
     liveRollbackDetail: 'Lightning 的分差超過門檻，下一筆任務由 Super VL 處理。',
@@ -189,6 +215,7 @@ try { rule = validateRule(loadSetting(RULE_KEY, DEFAULT_RULE)); }
 catch { /* Use the defaults for invalid or outdated settings. */ }
 let run = recording;
 let liveRecording = null;
+let scenarioRecordings = [];
 let frameIndex = 0;
 let timer = null;
 let fallbackReason = 'recordedReady';
@@ -202,6 +229,8 @@ const money = (nanos, digits = 5) => formatUsd(nanos, digits, language);
 const budgetMoney = value => money(value * 1_000_000_000, 2);
 const percentage = value => `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(value)}%`;
 const isLive = () => run.source === 'live';
+const isSampled = () => Boolean(run.scenario && run.policy);
+const warningText = event => copy().sampleWarnings[event.reason] ?? copy().liveWarning;
 const modelName = model => isLive() ? (model === 'premium' ? 'Nemotron 3.5 Super VL' : 'Nemotron 3.5 Lightning') : MODELS[model].label;
 const recordedCost = nanos => money(nanos, isLive() ? 8 : 5);
 function put(id, value) {
@@ -222,18 +251,18 @@ function renderNotice() {
   let tone = '';
   if (frame.warning) {
     const warning = frame.warning;
-    const messages = [isLive() ? t.liveWarning : warning.minutesLeft === 0 ? t.exhausted : warning.runsOutThisMonth
+    const messages = [isLive() ? warningText(warning) : warning.minutesLeft === 0 ? t.exhausted : warning.runsOutThisMonth
       ? t.runwayWarning(warning.minutesLeft) : t.forecastWarning(money(warning.projected, 2))];
     title = t.risk;
     tone = 'warning';
     if (isLive()) title = t.event.anomaly;
     if (frame.quality && !frame.quality.passed) {
       title = isLive() ? t.liveRollback : t.reverted;
-      if (isLive()) messages[0] = t.liveRollbackDetail;
+      if (isLive()) messages[0] = isSampled() ? t.sampleRollback : t.liveRollbackDetail;
     }
     else if (frame.model === 'economy') {
       title = run.forceEconomy ? t.economy : t.switched;
-      if (isLive()) messages[0] = t.liveSwitchedDetail;
+      if (isLive()) messages[0] = isSampled() ? t.sampleSwitched : t.liveSwitchedDetail;
       tone = '';
     } else if (!run.rule.autoBrake) messages.push(t.autoOff);
     else if (!frame.settlement && !isLive()) messages.push(t.switching);
@@ -268,7 +297,7 @@ function renderEvidence() {
     if (event.type === 'warning') {
       const warning = event.minutesLeft === 0 ? t.exhausted : event.runsOutThisMonth
         ? t.runwayWarning(event.minutesLeft) : t.forecastWarning(money(event.projected, 2));
-      detail = live ? t.liveWarning : `${warning} ${event.autoBrake ? t.switching : t.autoOff}`;
+      detail = live ? warningText(event) : `${warning} ${event.autoBrake ? t.switching : t.autoOff}`;
     }
     if (event.type === 'curve' || event.type === 'avoided' || event.type === 'curveDidNotFall') {
       const value = live ? recordedCost : amount => t.perMinute(money(amount));
@@ -300,16 +329,40 @@ function render() {
   const lastIndex = run.frames.length - 1;
   const recorded = run === recording;
   const live = isLive();
+  const sampled = isSampled();
   document.querySelector('.metrics').classList.toggle('live-metrics', live);
   for (const item of document.querySelectorAll('[data-live-copy]')) {
     item.textContent = t[live ? item.dataset.liveCopy : item.dataset.i18n];
   }
+  if (sampled) {
+    for (const [key, value] of Object.entries({
+      liveBaseline: t.sampleBaseline, liveChartHint: t.sampleChartHint, liveSettlementHint: t.sampleSettlementHint,
+      liveQualityHint: t.sampleQualityHint, liveRuleHint: t.sampleRuleHint(run.policy.interval),
+    })) {
+      for (const item of document.querySelectorAll(`[data-live-copy="${key}"]`)) item.textContent = value;
+    }
+  }
+  el('sample-cost-row').hidden = !sampled;
+  put('sample-cost', result && sampled ? recordedCost(run.summary.qualityCost) : '—');
+  const picker = el('live-scenario');
+  const activeScenario = run.scenario ?? 'full-gate';
+  el('scenario-picker').hidden = !live || scenarioRecordings.length === 0;
+  const choices = [...scenarioRecordings, liveRecording].filter(Boolean).map(data => {
+    const key = data.scenario ?? 'full-gate';
+    const option = child('option', t.scenarioNames[key]);
+    option.value = key;
+    return option;
+  });
+  if (picker.options.length !== choices.length || choices.some((option, index) => picker.options[index].text !== option.text)) {
+    picker.replaceChildren(...choices);
+  }
+  picker.value = activeScenario;
   el('runway-metric').hidden = live;
   el('month-estimate-row').hidden = live;
   el('rule-form').hidden = live;
   el('live-toggle').hidden = !liveRecording;
   put('live-toggle', live ? t.showMock : t.showLive);
-  el('evidence-download').href = live ? './live-demo.json' : './evidence/closed-loop.md';
+  el('evidence-download').href = sampled ? './sampled-demo.json' : live ? './live-demo.json' : './evidence/closed-loop.md';
   el('judge-evidence').hidden = !staticReplay;
   renderNotice();
   put('mode-label', live ? t.liveMode : recorded ? t.mode : t.fixtureMode);
@@ -326,7 +379,7 @@ function render() {
   el('test-rule').disabled = loadingRun;
   put('metrics-basis', live ? t.liveCostBasis : t.costBasis);
   put('spend', live ? recordedCost(frame.spend) : money(frame.spend, 4));
-  put('budget-caption', live ? t.liveCap : t.budgetOf(budgetMoney(run.rule.budget)));
+  put('budget-caption', live ? t.liveCap(money(run.cap ?? 1_000_000_000, 2)) : t.budgetOf(budgetMoney(run.rule.budget)));
   put('rate', live ? recordedCost(frame.rate) : t.perMinute(money(frame.rate)));
   put('runway', frame?.minutesLeft == null ? '—' : t.minutes(frame.minutesLeft));
   put('projection', frame ? t.projectionOf(money(frame.projected, 3)) : t.noUsage);
@@ -340,7 +393,7 @@ function render() {
   put('after-label', live ? modelName('economy') : t.after);
   put('score-before', grade ? percentage(grade.premium) : '—');
   put('score-after', grade ? percentage(grade.economy) : '—');
-  const gate = live ? t.gateRule(QUALITY.minimum, QUALITY.maximumDrop).replace('Nano','Lightning').replace('Ultra','Super VL')
+  const gate = sampled ? t.sampleGateRule : live ? t.gateRule(QUALITY.minimum, QUALITY.maximumDrop).replace('Nano','Lightning').replace('Ultra','Super VL')
     : t.gateRule(QUALITY.minimum, QUALITY.maximumDrop);
   put('gate-rule', grade ? `${gate} ${t.gap(grade.gap)}` : gate);
   el('quality-tasks').hidden = !grade;
@@ -407,8 +460,9 @@ function drawChart() {
 
   const current = points.at(-1);
   const t = copy();
-  const hint = live ? t.liveChartHint : t.chartHint;
-  canvas.setAttribute('aria-label', current ? `${hint}. ${live ? t.liveCostBasis : t.costBasis}. ${t.actual} ${recordedCost(current.cost)}. ${live ? t.liveBaseline : t.without} ${recordedCost(current.withoutBrake)}.` : hint);
+  const hint = isSampled() ? t.sampleChartHint : live ? t.liveChartHint : t.chartHint;
+  const comparison = isSampled() ? t.sampleBaseline : live ? t.liveBaseline : t.without;
+  canvas.setAttribute('aria-label', current ? `${hint}. ${live ? t.liveCostBasis : t.costBasis}. ${t.actual} ${recordedCost(current.cost)}. ${comparison} ${recordedCost(current.withoutBrake)}.` : hint);
   if (!current) return;
 
   const brake = frame.events.find(event => event.type === 'brake');
@@ -505,7 +559,9 @@ el('playhead').addEventListener('input', event => {
 el('previous-frame').addEventListener('click', () => { pause(); seek(frameIndex - 1); });
 el('next-frame').addEventListener('click', () => { pause(); seek(frameIndex + 1); });
 el('load-recording').addEventListener('click', () => loadRun(recording));
-el('live-toggle').addEventListener('click', () => loadRun(isLive() ? recording : liveRecording));
+el('live-toggle').addEventListener('click', () => loadRun(isLive() ? recording : scenarioRecordings[0] ?? liveRecording));
+el('live-scenario').addEventListener('change', event =>
+  loadRun(scenarioRecordings.find(data => data.scenario === event.target.value) ?? liveRecording));
 
 el('test-rule').addEventListener('click', async () => {
   if (loadingRun) return;
@@ -534,11 +590,13 @@ el('test-rule').addEventListener('click', async () => {
   }
 });
 
-new ResizeObserver(drawChart).observe(el('cost-chart'));
-setLanguage(language);
-
 const playback = await loadRecordings();
 fallbackReason = playback.reason;
 liveRecording = playback.live;
-if (staticReplay) loadRun(liveRecording);
-else render();
+scenarioRecordings = playback.sampled ?? [];
+if (staticReplay) {
+  run = scenarioRecordings[0] ?? liveRecording;
+  frame = run.frames[0];
+}
+new ResizeObserver(drawChart).observe(el('cost-chart'));
+setLanguage(language);

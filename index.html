@@ -14,7 +14,7 @@
     <div class="shell header-content">
       <a class="brand" href="./" aria-label="Burn Brake"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Burn Brake</a>
       <div class="header-controls">
-        <span class="mode"><i></i><span id="mode-label">Offline replay</span></span>
+        <span class="mode"><i></i><span id="mode-label">Loading replay</span></span>
         <label class="language"><span class="sr-only" data-i18n="language">Language</span><select id="language"><option value="en">EN</option><option value="zh-Hant">繁中</option></select></label>
       </div>
     </div>
@@ -32,14 +32,15 @@
 
     <section class="replay-controls" aria-label="Replay position" data-i18n-label="playhead">
       <div>
-        <p id="replay-reason" role="status">A complete recording is loaded. Play it or jump to any minute.</p>
+        <p id="replay-reason" role="status">Loading the recording…</p>
         <a id="judge-evidence" class="evidence-link" href="./evidence/" data-i18n="judgeEvidence" hidden>Judging evidence</a>
       </div>
       <div class="replay-navigation">
+        <label id="scenario-picker" class="language" hidden><span class="sr-only" data-i18n="scenario">Measured scenario</span><select id="live-scenario"></select></label>
         <button id="live-toggle" type="button" class="secondary" hidden></button>
         <button id="previous-frame" type="button" class="secondary" data-i18n="previous">Previous</button>
         <input id="playhead" type="range" min="0" max="8" value="0" aria-label="Replay position" data-i18n-label="playhead">
-        <output id="replay-position" for="playhead">Minute 1 of 9</output>
+        <output id="replay-position" for="playhead">—</output>
         <button id="next-frame" type="button" class="secondary" data-i18n="next">Next</button>
       </div>
     </section>
@@ -49,18 +50,18 @@
       <div><strong id="notice-title"></strong><p id="notice-detail"></p></div>
     </section>
 
-    <p class="metrics-basis cost-basis" id="metrics-basis" data-i18n="costBasis">Estimate (mock data)</p>
+    <p class="metrics-basis cost-basis" id="metrics-basis" data-i18n="costBasis"></p>
     <section class="metrics" aria-label="Budget metrics" aria-describedby="metrics-basis" data-i18n-label="metrics">
       <article><h2 data-i18n="monthSpend" data-live-copy="liveSpend">Month-to-date spend</h2><p id="spend">—</p><small id="budget-caption"></small></article>
       <article><h2 data-i18n="burnRate" data-live-copy="liveRate">Spending speed</h2><p id="rate">—</p><small data-i18n="recentAverage" data-live-copy="liveRateHint">Average of the last 3 simulated minutes</small></article>
       <article id="runway-metric"><h2 data-i18n="runway">Time until budget runs out</h2><p id="runway">—</p><small id="projection">Waiting for usage</small></article>
-      <article><h2 data-i18n="currentModel">Current model</h2><p class="model-metric" id="model">Nemotron 3 Nano</p><small id="model-caption">Economy route ready</small></article>
+      <article><h2 data-i18n="currentModel">Current model</h2><p class="model-metric" id="model">—</p><small id="model-caption"></small></article>
     </section>
 
     <div class="main-grid">
       <section class="panel chart-panel" aria-labelledby="chart-title">
         <div class="card-header">
-          <div><h2 id="chart-title" data-i18n="chart">Spend over time</h2><p data-i18n="chartHint" data-live-copy="liveChartHint">Workload cost per simulated minute</p><p class="cost-basis" data-i18n="costBasis" data-live-copy="liveCostBasis">Estimate (mock data)</p></div>
+          <div><h2 id="chart-title" data-i18n="chart">Spend over time</h2><p data-i18n="chartHint" data-live-copy="liveChartHint"></p><p class="cost-basis" data-i18n="costBasis" data-live-copy="liveCostBasis"></p></div>
           <div class="chart-key"><span><i></i><span data-i18n="actual">Routed cost</span></span><span><i></i><span data-i18n="without" data-live-copy="liveBaseline">Without brake</span></span></div>
         </div>
         <div class="chart-area">
@@ -72,7 +73,7 @@
       <section class="panel rule-panel" aria-labelledby="rule-title">
         <h2 id="rule-title" data-i18n="rule">Brake rule</h2>
         <p data-i18n="ruleHint" data-live-copy="liveRuleHint">Warn when the projected month-end bill reaches the threshold.</p>
-        <form id="rule-form">
+        <form id="rule-form" hidden>
           <label class="field"><span><span data-i18n="budget">Monthly budget</span> <small class="cost-basis" data-i18n="costBasis">Estimate (mock data)</small></span><span class="input-box"><span aria-hidden="true">US$</span><input id="budget" type="number" min="0.01" max="25" step="0.01" value="0.20" required></span></label>
           <label class="field"><span data-i18n="threshold">Warning threshold</span><span class="input-box"><input id="threshold" type="number" min="1" max="100" step="1" value="80" required><span aria-hidden="true">%</span></span></label>
           <label class="switch-row"><span><strong data-i18n="automatic">Auto-switch model</strong><small>Nemotron 3 Ultra → Nano</small></span><input id="auto-brake" type="checkbox" role="switch" checked></label>
@@ -86,7 +87,7 @@
 
     <div class="analysis-grid">
       <section class="panel quality-panel" aria-labelledby="quality-title">
-        <div class="card-header"><div><h2 id="quality-title" data-i18n="quality">Quality gate</h2><p data-i18n="qualityHint" data-live-copy="liveQualityHint">Ten tasks scored against fixed answers (mock results).</p></div><span id="quality-status" class="pill" data-i18n="waiting">Waiting</span></div>
+        <div class="card-header"><div><h2 id="quality-title" data-i18n="quality">Quality gate</h2><p data-i18n="qualityHint" data-live-copy="liveQualityHint"></p></div><span id="quality-status" class="pill" data-i18n="waiting">Waiting</span></div>
         <div class="scores">
           <div><span id="before-label">Before · Ultra</span><strong id="score-before">—</strong></div>
           <div><span id="after-label">After · Nano</span><strong id="score-after">—</strong></div>
@@ -100,7 +101,7 @@
       </section>
 
       <section class="panel settlement-panel" aria-labelledby="settlement-title">
-        <div class="card-header"><div><h2 id="settlement-title" data-i18n="settlement" data-live-copy="liveSettlement">Session savings</h2><p data-i18n="settlementHint" data-live-copy="liveSettlementHint">The same workloads at Ultra rates, minus the routed cost.</p></div><span class="cost-basis" data-i18n="costBasis" data-live-copy="liveCostBasis">Estimate (mock data)</span></div>
+        <div class="card-header"><div><h2 id="settlement-title" data-i18n="settlement" data-live-copy="liveSettlement">Session savings</h2><p data-i18n="settlementHint" data-live-copy="liveSettlementHint"></p></div><span class="cost-basis" data-i18n="costBasis" data-live-copy="liveCostBasis"></span></div>
         <div class="scores">
           <div><span id="saved-label" data-i18n="saved">USD saved</span><strong id="saved">—</strong></div>
           <div><span id="reduction-label" data-i18n="reduction">Cost reduction</span><strong id="reduction">—</strong></div>
@@ -108,6 +109,7 @@
         <dl class="accounting">
           <div><dt data-i18n="baseline" data-live-copy="liveBaseline">Without brake</dt><dd id="baseline">—</dd></div>
           <div><dt data-i18n="sessionCost">This demo, including checks</dt><dd id="session-cost">—</dd></div>
+          <div id="sample-cost-row" hidden><dt data-i18n="sampleCostLabel">Included sample checks</dt><dd id="sample-cost">—</dd></div>
           <div id="month-estimate-row"><dt data-i18n="monthEstimate">31 days at 5 demos/day</dt><dd id="month-estimate">—</dd></div>
         </dl>
       </section>
@@ -118,7 +120,7 @@
         <div class="card-header"><div><h2 id="usage-title" data-i18n="usage">Usage by agent and task</h2><p id="token-total" data-i18n="noUsage">Waiting for usage</p></div></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col" data-i18n="agent">Agent / task</th><th scope="col" data-i18n="currentModelColumn">Model</th><th scope="col" data-i18n="tokens">Tokens</th><th scope="col"><span data-i18n="cost">Cost</span><small class="cost-basis" data-i18n="costBasis" data-live-copy="liveCostBasis">Estimate (mock data)</small></th></tr></thead>
+            <thead><tr><th scope="col" data-i18n="agent">Agent / task</th><th scope="col" data-i18n="currentModelColumn">Model</th><th scope="col" data-i18n="tokens">Tokens</th><th scope="col"><span data-i18n="cost">Cost</span><small class="cost-basis" data-i18n="costBasis" data-live-copy="liveCostBasis"></small></th></tr></thead>
             <tbody id="usage-rows"></tbody>
           </table>
         </div>

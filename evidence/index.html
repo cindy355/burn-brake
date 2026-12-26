@@ -17,9 +17,20 @@
   </header>
   <main class="shell evidence-page">
     <h1>Judging evidence</h1>
+    <section class="panel" aria-labelledby="sampled-outcome">
+    <h2 id="sampled-outcome">Measured sampled-quality runs</h2>
+    <p>The three workloads saved US$0.00868494 after sampled checks, compared with matched Super VL calls. The report includes exact-answer accuracy and the observed rollback.</p>
+    <ul class="evidence-links">
+      <li><a href="./sampled-report.md">Costs, rates and sample results</a></li>
+      <li><a href="./long-context.jsonl" download>Long context JSONL</a> · net savings US$0.00694668</li>
+<li><a href="./runaway-loop.jsonl" download>Bounded runaway loop JSONL</a> · net savings US$0.00009408</li>
+<li><a href="./multi-agent-burst.jsonl" download>Multi-agent burst JSONL</a> · net savings US$0.00164418</li>
+<li><a href="./vision.jsonl" download>Super VL image interpretation JSONL</a> · <a href="./vision-fixture.png">Synthetic image</a></li>
+    </ul>
+  </section>
     <p>December 25, 2026 · Measured on Nebius Token Factory</p>
     <section class="panel" aria-labelledby="outcome">
-      <h2 id="outcome">Live test result</h2>
+      <h2 id="outcome">Earlier full check and automatic rollback</h2>
       <p>Burn Brake made 26 API calls using Nemotron 3.5 Super VL and Nemotron 3.5 Lightning. Actual token counts, priced at the official rates, totaled <strong>US$0.00630624</strong>. Downgrading the same long-context request cut its cost by <strong>77.6%</strong>. Lightning scored 80% and Super VL 100% on ten fixed-answer questions. Burn Brake restored Super VL when the gap exceeded ten percentage points.</p>
       <ul class="evidence-links">
         <li><a href="./live-report.md">Live report, timeline and rate calculation</a></li>
@@ -31,23 +42,23 @@
     <section class="evidence-grid" aria-label="Four judging criteria">
       <div class="panel">
         <h2>Technological Implementation · 25%</h2>
-        <p>Replay steps 4–7 show the anomaly, route switch, measured request cost drop, quality gate and automatic rollback. The JSONL records each call's timestamps, model, token counts, and response.</p>
+        <p>The long-context run shows the anomaly and downgrade in steps 4–5, followed by sampled quality and rollback in step 7. Each scenario's JSONL records call timestamps, model, token counts and responses.</p>
       </div>
       <div class="panel">
         <h2>Presentation &amp; Documentation · 25%</h2>
-        <p>The replay opens to the recorded live run with playback, pause, step and seek. Switch to the mock scenario to try the rule editor. The report maps each of the six stages to a UTC timestamp.</p>
+        <p>The replay opens to Measured long context with playback, pause, step and seek. The scenario selector includes the repeated polling, parallel agent and full-check runs. The mock scenario offers the rule editor.</p>
       </div>
       <div class="panel">
         <h2>Potential Impact · 25%</h2>
-        <p>Step 5 shows the cost drop on the same workload. Step 7 includes the cost of twenty comparison calls. The live report explains how periodic checks and longer workflows can reduce this overhead per request.</p>
+        <p>The sampled report compares the routed cost, including checks, against matched Super VL costs for all three scenarios. The December 25 report shows the overhead of a full ten-question check.</p>
       </div>
       <div class="panel">
         <h2>Quality of the Idea · 25%</h2>
-        <p>Step 6 includes the reference answers, both models’ replies and the score gap. The next request’s route in step 7 demonstrates what happens when the cheaper model misses the quality threshold.</p>
+        <p>Long context step 7 shows the exact-format miss that restored Super VL. In the full-check replay, steps 6–7 show all ten reference answers, both models’ replies and the restored route.</p>
       </div>
     </section>
     <section class="panel" aria-labelledby="billing-evidence">
-      <h2 id="billing-evidence">Free-credit balance</h2>
+      <h2 id="billing-evidence">Free-credit balance · December 25</h2>
       <div class="evidence-grid balances">
         <figure><img src="./balance-before.png" width="597" height="350" alt="Nebius shows US$25.00 before the live test"><figcaption>Before the run · US$25.00</figcaption></figure>
         <figure><img src="./balance-after.png" width="597" height="350" alt="Nebius shows US$24.99 after the charge posted"><figcaption>After the charge posted · US$24.99</figcaption></figure>
@@ -55,7 +66,7 @@
     </section>
     <section class="panel" aria-labelledby="nvidia-award">
       <h2 id="nvidia-award">Best Use of NVIDIA</h2>
-      <p>Super VL is the model named in the special award’s §8 requirement. Burn Brake uses it for the initial workload, the quality comparison and the restored route. <a href="https://nebiusaibuilderhackathon.devpost.com/rules">Official rules</a></p>
+      <p>Super VL is the model named in the special award’s §8 requirement. Burn Brake uses it for the initial workload, the quality comparison and the restored route. The sampled report also includes its measured image interpretation. <a href="https://nebiusaibuilderhackathon.devpost.com/rules">Official rules</a></p>
     </section>
   </main>
 </body>
